@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1f9d55">
+  <title>Restock | TwoBirds</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#111827;background:#f6f7f9}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0} button,input,select{font:inherit} button,a,summary{touch-action:manipulation}
+    button{cursor:pointer} button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #86efac;outline-offset:2px}
+    [hidden]{display:none!important}
+    .shell{max-width:900px;margin:auto;padding:20px 16px 150px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+    .logo{width:125px;max-width:40vw} .back{color:#1f2937;font-weight:800;text-decoration:none;padding:10px 0}
+    h1{font-size:clamp(26px,5vw,36px);letter-spacing:-.7px;margin:0 0 5px}
+    .subtitle{color:#6b7280;margin:0 0 20px;line-height:1.45}
+    .panel,details,.summary-group{background:#fff;border:1px solid #e5e7eb;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.04)}
+    .panel{padding:16px;margin-bottom:14px}
+    label{display:block;font-size:13px;font-weight:800;margin:0 0 6px}
+    input,select{width:100%;border:1px solid #d1d5db;border-radius:11px;background:#fff;color:#111827;padding:11px;font-size:16px;min-height:44px}
+    .counter{font-size:14px;color:#065f46;font-weight:800;margin:14px 0 0}
+    .hint,.status{font-size:13px;line-height:1.4;color:#6b7280}
+    .status{min-height:1.4em;margin:8px 0 0} .status.error{color:#b91c1c;font-weight:700}
+    details{margin:10px 0;overflow:hidden} summary{padding:15px 16px;font-weight:850;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+    summary::-webkit-details-marker{display:none} summary:after{content:"+";font-size:22px;margin-left:auto;color:#6b7280} details[open] summary:after{content:"−"}
+    .category-count{font-size:12px;color:#6b7280;font-weight:700}
+    .product-list{border-top:1px solid #e5e7eb}
+    .product{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:76px;padding:8px 12px;border-bottom:1px solid #f3f4f6;transition:background .15s}
+    .product:last-child{border-bottom:0} .product.selected{background:#f0fdf4;box-shadow:inset 4px 0 #1f9d55}
+    .product-name{font-weight:750;font-size:14px;line-height:1.25} .packaging{display:block;color:#6b7280;font-size:12px;font-weight:600;margin-top:3px}
+    .quantity{display:flex;align-items:center;gap:4px} .quantity button{height:44px;width:44px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#1f2937;font-size:22px;font-weight:700;padding:0}
+    .quantity input{width:56px;padding:6px 3px;text-align:center;font-weight:800;font-size:16px;border-radius:9px;appearance:textfield}
+    .quantity input::-webkit-inner-spin-button,.quantity input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+    .quantity input[aria-invalid="true"]{border:2px solid #b91c1c}
+    .sticky{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e5e7eb;box-shadow:0 -4px 20px rgba(0,0,0,.08)}
+    .sticky-inner{max-width:868px;margin:auto;display:flex;align-items:center;gap:14px}
+    .sticky-count{font-size:13px;font-weight:800;color:#065f46;flex:1}
+    .button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:11px 16px;border:1px solid #d1d5db;border-radius:12px;background:#fff;color:#1f2937;font-weight:800;text-decoration:none}
+    .primary{background:#1f9d55;border-color:#1f9d55;color:#fff}.primary:hover{background:#178a48}.button:disabled{opacity:.5;cursor:not-allowed}
+    .summary-group{margin:10px 0;overflow:hidden}.summary-group h2{font-size:16px;margin:0;padding:14px 16px;background:#f9fafb}
+    .check-row{display:flex;gap:12px;align-items:center;padding:11px 16px;margin:0;border-top:1px solid #f3f4f6;font-size:15px;min-height:52px}
+    .check-row input{width:22px;height:22px;min-height:0;accent-color:#1f9d55;flex:none}.check-row span{flex:1}.check-row.done span{text-decoration:line-through;color:#6b7280}
+    .summary-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.summary-actions .button{flex:1 1 160px}.danger{color:#b91c1c}
+    @media(max-width:480px){.shell{padding:16px 10px 150px}.product{gap:7px;padding:8px}.quantity{gap:2px}.quantity button{width:40px}.quantity input{width:48px}.sticky-inner{gap:8px}.sticky .button{font-size:14px;padding:10px}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <a class="back" href="index.html">← Main screen</a>
+      <img class="logo" src="TwoBirdsLogo_Lockup_Black.webp" alt="TwoBirds Event Group">
+    </header>
+    <section id="inventory">
+      <h1>Restock</h1>
+      <p class="subtitle">Enter the additional items you need, not what's currently in stock.</p>
+      <div class="panel">
+        <label for="search">Search products</label><input id="search" type="search" placeholder="Search inventory" autocomplete="off">
+        <p id="inventoryCounter" class="counter" aria-live="polite"></p>
+        <p class="hint">Tap a category to expand or collapse it.</p>
+      </div>
+      <div id="categories"></div>
+      <p id="noResults" class="hint" hidden>No products match your search.</p>
+      <div class="sticky"><div class="sticky-inner"><div class="sticky-count"><span id="stickyCounter"></span><div id="inventoryStatus" class="status error" aria-live="polite"></div></div><button id="generate" class="button primary" type="button">Generate Restock List</button></div></div>
+    </section>
+    <section id="summary" hidden>
+      <h1>Restock List</h1>
+      <div id="summaryGroups"></div>
+      <p id="summaryCounter" class="counter"></p>
+      <div class="summary-actions">
+        <button id="edit" class="button" type="button">Edit List</button>
+        <button id="copy" class="button primary" type="button">Copy Restock List</button>
+        <button id="share" class="button" type="button" hidden>Share List</button>
+        <button id="clear" class="button danger" type="button">Clear List</button>
+      </div>
+    </section>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <p id="storageStatus" class="status error" role="alert"></p>
+  </main>
+  <script>
+  (() => {
+    // Product IDs are stable storage keys.
+    const catalog = [
+      { name:"Rail & Bar Essentials", products:[
+        {id:"titos",name:"Tito's Handmade Vodka",packaging:"Bottle"},
+        {id:"bombay",name:"Bombay Gin",packaging:"Bottle"},
+        {id:"bacardi",name:"Bacardi Rum",packaging:"Bottle"},
+        {id:"jose-cuervo",name:"Jose Cuervo Tequila",packaging:"Bottle"},
+        {id:"seagrams",name:"Seagram's",packaging:"Bottle"},
+        {id:"four-roses",name:"Four Roses Bourbon",packaging:"Bottle"},
+        {id:"korbel",name:"Korbel Brandy",packaging:"Bottle"},
+        {id:"triple-sec",name:"Triple Sec"},
+        {id:"lime-juice",name:"Lime Juice"},
+        {id:"grenadine",name:"Grenadine"},
+        {id:"simple-syrup",name:"Simple Syrup"},
+        {id:"bitters",name:"Bitters"}
+      ]},
+      { name:"Red Wine", products:[
+        {id:"cabernet",name:"Cabernet Sauvignon"},
+        {id:"merlot",name:"Merlot"},
+        {id:"pinot-noir",name:"Pinot Noir"},
+        {id:"fre-cabernet",name:"FRE Non-Alcoholic Cabernet Sauvignon"}
+      ]},
+      { name:"White Wine & Rosé", products:[
+        {id:"pinot-grigio",name:"Pinot Grigio"},
+        {id:"chardonnay",name:"Chardonnay"},
+        {id:"sauvignon-blanc",name:"Sauvignon Blanc"},
+        {id:"moscato",name:"Moscato"},
+        {id:"rose",name:"Rosé"},
+        {id:"fre-sauvignon-blanc",name:"FRE Non-Alcoholic Sauvignon Blanc"}
+      ]},
+      { name:"Sparkling Wine", products:[{id:"cava-viejo",name:"Cava Viejo"}]},
+      { name:"Mixers & Non-Alcoholic Beverages", products:[
+        {id:"ginger-beer",name:"Ginger Beer"},
+        {id:"pineapple-juice",name:"Pineapple Juice"},
+        {id:"orange-juice",name:"Orange Juice"},
+        {id:"red-bull",name:"Red Bull",packaging:"Can"},
+        {id:"red-bull-sugar-free",name:"Red Bull Sugar Free",packaging:"Can"},
+        {id:"colectivo",name:"Colectivo Coffee"},
+        {id:"squirt",name:"Squirt"},
+        {id:"jarritos",name:"Jarritos"}
+      ]},
+      { name:"Non-Alcoholic Beer", products:[
+        {id:"athletic-run-wild",name:"Athletic Brewing Run Wild IPA",packaging:"Light blue can"},
+        {id:"athletic-free-wave",name:"Athletic Brewing Free Wave Hazy IPA",packaging:"Orange can"},
+        {id:"athletic-lite",name:"Athletic Brewing Athletic Lite",packaging:"White can"}
+      ]},
+      { name:"Beer & Hard Seltzers", products:[
+        {id:"topo-strawberry",name:"Topo Chico Hard Seltzer — Strawberry"},
+        {id:"topo-ranch-water",name:"Topo Chico Ranch Water"},
+        {id:"coors-banquet",name:"Coors Banquet",packaging:"Bottles"},
+        {id:"miller-high-life",name:"Miller High Life",packaging:"Bottles"},
+        {id:"miller-lite",name:"Miller Lite",packaging:"Cans"},
+        {id:"spotted-cow",name:"Spotted Cow",packaging:"Cans"}
+      ]}
+    ];
+    const products = catalog.flatMap(category => category.products);
+    const byId = new Map(products.map(product => [product.id, product]));
+    const key = "twobirds-restock-v1";
+    const $ = id => document.getElementById(id);
+    const quantities = Object.create(null);
+    const checked = Object.create(null);
+    const invalid = new Set();
+    const opened = new Map(catalog.map(category => [category.name, true]));
+    let storageError = "";
+    let storageReadFailed = false;
+    const validQuantity = value => Number.isSafeInteger(value) && value >= 0;
+    const escape = value => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    const count = () => {
+      const selected = products.filter(product => quantities[product.id] > 0);
+      return { products:selected.length, items:selected.reduce((sum, product) => sum + quantities[product.id], 0) };
+    };
+    const countText = total => `${total.products} ${total.products === 1 ? "product" : "products"} · ${total.items} ${total.items === 1 ? "item" : "items"}`;
+    function showStorageError(message) {
+      storageError = message;
+      $("storageStatus").textContent = storageError;
+    }
+    function save() {
+      if (storageReadFailed) return;
+      try {
+        localStorage.setItem(key, JSON.stringify({quantities, checked}));
+        if (storageError) showStorageError("");
+      } catch (error) {
+        showStorageError("This browser could not save the restock list. Keep this page open or copy the list before leaving.");
+      }
+    }
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (!saved || typeof saved !== "object" || !saved.quantities || typeof saved.quantities !== "object") throw new Error("Invalid saved list");
+        products.forEach(product => {
+          const value = saved.quantities[product.id];
+          if (value !== undefined && !validQuantity(value)) throw new Error("Invalid saved quantity");
+          if (value > 0) quantities[product.id] = value;
+          if (saved.checked && saved.checked[product.id] === true && value > 0) checked[product.id] = true;
+        });
+        if (!Number.isSafeInteger(count().items)) throw new Error("Invalid saved total");
+      }
+    } catch (error) {
+      storageReadFailed = true;
+      products.forEach(product => { delete quantities[product.id]; delete checked[product.id]; });
+      showStorageError("Could not read the saved restock list. Check your browser storage before starting a new list.");
+    }
+    function updateCounters() {
+      const total = count();
+      $("inventoryCounter").textContent = countText(total);
+      $("stickyCounter").textContent = countText(total);
+      $("generate").disabled = total.products === 0 || invalid.size > 0;
+      $("search").disabled = invalid.size > 0;
+      $("inventoryStatus").textContent = invalid.size ? "Enter a non-negative whole number that keeps the total within the safe limit." : "";
+      catalog.forEach(category => {
+        const badge = [...document.querySelectorAll("[data-category-count]")].find(element => element.dataset.categoryCount === category.name);
+        if (badge) {
+          const n = category.products.filter(product => quantities[product.id] > 0).length;
+          badge.textContent = n ? `${n} selected` : "";
+        }
+      });
+    }
+    function setQuantity(id, value, input) {
+      const number = Number(value);
+      const prospectiveTotal = count().items - (quantities[id] || 0) + number;
+      if (!/^\d*$/.test(value) || !validQuantity(number) || !Number.isSafeInteger(prospectiveTotal)) {
+        invalid.add(id);
+        input.setAttribute("aria-invalid", "true");
+      } else {
+        invalid.delete(id);
+        input.removeAttribute("aria-invalid");
+        if (quantities[id] !== number) delete checked[id];
+        if (number) quantities[id] = number;
+        else delete quantities[id];
+        input.closest(".product").classList.toggle("selected", number > 0);
+        save();
+      }
+      updateCounters();
+    }
+    function renderInventory() {
+      const query = $("search").value.trim().toLocaleLowerCase();
+      let matches = 0;
+      $("categories").innerHTML = catalog.map(category => {
+        const visible = category.products.filter(product => `${product.name} ${product.packaging || ""} ${category.name}`.toLocaleLowerCase().includes(query));
+        if (!visible.length) return "";
+        matches += visible.length;
+        return `<details data-category="${escape(category.name)}" ${query || opened.get(category.name) ? "open" : ""}>
+          <summary>${escape(category.name)} <span class="category-count" data-category-count="${escape(category.name)}"></span></summary>
+          <div class="product-list">${visible.map(product => `<div class="product ${quantities[product.id] ? "selected" : ""}" data-id="${product.id}">
+            <div class="product-name">${escape(product.name)}${product.packaging ? `<span class="packaging">${escape(product.packaging)}</span>` : ""}</div>
+            <div class="quantity"><button type="button" data-step="-1" aria-label="Remove one ${escape(product.name)}">−</button>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" aria-describedby="inventoryStatus" aria-label="Quantity needed for ${escape(product.name)}" value="${quantities[product.id] || 0}">
+            <button type="button" data-step="1" aria-label="Add one ${escape(product.name)}">+</button></div></div>`).join("")}</div></details>`;
+      }).join("");
+      $("noResults").hidden = matches > 0;
+      updateCounters();
+    }
+    function listText() {
+      const total = count();
+      const lines = ["RESTOCK LIST", ""];
+      catalog.forEach(category => {
+        const selected = category.products.filter(product => quantities[product.id] > 0);
+        if (!selected.length) return;
+        lines.push(category.name.toLocaleUpperCase(), ...selected.map(product => `${quantities[product.id]}x ${product.name}${product.packaging ? ` (${product.packaging})` : ""}`), "");
+      });
+      lines.push(`Products: ${total.products} | Items: ${total.items}`);
+      return lines.join("\n");
+    }
+    function renderSummary() {
+      const total = count();
+      $("summaryCounter").textContent = `Total Products: ${total.products} · Total Items: ${total.items}`;
+      $("summaryGroups").innerHTML = catalog.map(category => {
+        const selected = category.products.filter(product => quantities[product.id] > 0);
+        if (!selected.length) return "";
+        return `<section class="summary-group"><h2>${escape(category.name)}</h2>${selected.map(product =>
+          `<label class="check-row ${checked[product.id] ? "done" : ""}"><input type="checkbox" data-id="${product.id}" ${checked[product.id] ? "checked" : ""}><span>${escape(product.name)}${product.packaging ? ` (${escape(product.packaging)})` : ""}</span><strong>${quantities[product.id]}×</strong></label>`
+        ).join("")}</section>`;
+      }).join("");
+    }
+    function showSummary(show) {
+      $("inventory").hidden = show;
+      $("summary").hidden = !show;
+      $("status").textContent = "";
+      $("status").classList.remove("error");
+      if (show) renderSummary(); else renderInventory();
+      window.scrollTo(0, 0);
+    }
+    $("categories").addEventListener("toggle", event => {
+      if (event.target.matches("details") && !$("search").value.trim()) opened.set(event.target.dataset.category, event.target.open);
+    }, true);
+    $("categories").addEventListener("input", event => {
+      const row = event.target.closest(".product");
+      if (row && event.target.matches("input")) setQuantity(row.dataset.id, event.target.value, event.target);
+    });
+    $("categories").addEventListener("focusout", event => {
+      if (event.target.matches(".quantity input") && !invalid.has(event.target.closest(".product").dataset.id)) {
+        event.target.value = quantities[event.target.closest(".product").dataset.id] || 0;
+      }
+    });
+    $("categories").addEventListener("click", event => {
+      const button = event.target.closest("button[data-step]");
+      if (!button) return;
+      const row = button.closest(".product");
+      const input = row.querySelector("input");
+      const next = Math.max(0, (quantities[row.dataset.id] || 0) + Number(button.dataset.step));
+      input.value = String(next);
+      setQuantity(row.dataset.id, input.value, input);
+    });
+    $("search").addEventListener("input", renderInventory);
+    $("generate").addEventListener("click", () => { save(); showSummary(true); });
+    $("edit").addEventListener("click", () => showSummary(false));
+    $("summaryGroups").addEventListener("change", event => {
+      if (!event.target.matches('input[type="checkbox"]') || !byId.has(event.target.dataset.id)) return;
+      if (event.target.checked) checked[event.target.dataset.id] = true; else delete checked[event.target.dataset.id];
+      event.target.closest("label").classList.toggle("done", event.target.checked);
+      save();
+    });
+    $("copy").addEventListener("click", async () => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(listText());
+        } else {
+          const field = document.createElement("textarea");
+          field.value = listText();
+          field.style.position = "fixed";
+          field.style.left = "-9999px";
+          document.body.appendChild(field);
+          field.select();
+          const copied = document.execCommand("copy");
+          field.remove();
+          if (!copied) throw new Error("Copy not supported");
+        }
+        $("status").classList.remove("error");
+        $("status").textContent = "Restock list copied.";
+      } catch (error) {
+        $("status").classList.add("error");
+        $("status").textContent = "Could not copy the list. Check clipboard permissions and try again.";
+      }
+    });
+    if (typeof navigator.share === "function") {
+      $("share").hidden = false;
+      $("share").addEventListener("click", async () => {
+        try {
+          await navigator.share({title:"Restock List", text:listText()});
+          $("status").classList.remove("error");
+          $("status").textContent = "Share completed.";
+        } catch (error) {
+          if (error.name === "AbortError") return;
+          $("status").classList.add("error");
+          $("status").textContent = "Could not share the list. Try copying it instead.";
+        }
+      });
+    }
+    $("clear").addEventListener("click", () => {
+      if (!window.confirm("Clear all quantities and start a new restock list?")) return;
+      products.forEach(product => { delete quantities[product.id]; delete checked[product.id]; });
+      invalid.clear();
+      save();
+      showSummary(false);
+    });
+    renderInventory();
+  })();
+  </script>
+</body>
+</html>
